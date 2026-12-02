@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>가양우성 vs 가양6단지 실거래가 갭 시계열 분석 (2015~2026)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- 상단 네비게이션 / 헤더 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+            실거래가 갭 시계열 대시보드
+          </span>
+          <span class="text-xs text-slate-400">2015년 이후 흐름 분석</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 tracking-tight">
+          <span id="headerAptA" class="text-blue-600">가양우성</span>
+          <span class="text-slate-400 font-normal mx-1.5">vs</span>
+          <span id="headerAptB" class="text-emerald-600">가양6단지</span>
+          <span class="text-slate-800">실거래가 &amp; 가격갭 추이</span>
+        </h1>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnExportCsv" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition">
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          CSV 내보내기
+        </button>
+        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition cursor-pointer">
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          CSV 불러오기
+          <input type="file" id="inputImportCsv" accept=".csv" class="hidden" />
+        </label>
+        <button id="btnResetSample" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-lg hover:bg-amber-100 transition">
+          기본 데이터 초기화
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- 안내 배너 -->
+    <div class="bg-amber-50/90 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
+      <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+      <div class="text-xs sm:text-sm text-amber-900 leading-relaxed">
+        <p class="font-semibold">데이터 안내 및 활용 방법</p>
+        <p class="mt-0.5 text-amber-800">
+          첨부된 이미지(<code class="bg-amber-100 px-1 rounded">17218.jpg</code>, <code class="bg-amber-100 px-1 rounded">17220.jpg</code>)의 해상도 제약으로 세부 거래 수치가 식별되지 않아, <strong>2015년~2026년 가양우성 vs 가양6단지 흐름 확인용 샘플 시계열 데이터(단위: 억 원)</strong>가 입력되어 있습니다.
+          하단 <strong>시계열 데이터 편집 테이블</strong>에서 실제 평형(예: 전용 59㎡ / 84㎡ 등)의 연도·분기별 실거래가를 수정하거나 행을 추가하면 상단 차트와 갭 지표가 즉시 자동 재계산됩니다.
+        </p>
+      </div>
+    </div>
+
+    <!-- 단지명 & 기준 설정 바 -->
+    <section class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">아파트 A 명칭 (기준 단지)</label>
+          <input type="text" id="inputNameA" value="가양우성" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium text-blue-700" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">아파트 B 명칭 (비교 단지)</label>
+          <input type="text" id="inputNameB" value="가양6단지" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-emerald-700" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">조회 기간 필터 (2015년 이후)</label>
+          <div class="flex items-center gap-2">
+            <select id="selectStartYear" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            <span class="text-slate-400 text-sm">~</span>
+            <select id="selectEndYear" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">가격 갭(Gap) 산출 기준</label>
+          <select id="selectGapMode" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="signed">부호 포함 갭 (가양우성 - 가양6단지)</option>
+            <option value="abs">절대값 갭 (|가양우성 - 가양6단지|)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- 핵심 요약 KPI 카드 4개 -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500">최근 시점 가격 갭</span>
+          <span id="kpiLatestPeriod" class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">-</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiLatestGap" class="text-2xl font-bold text-slate-900 tabular-nums">-</span>
+          <span id="kpiLatestPct" class="text-xs font-semibold text-indigo-600 tabular-nums">-</span>
+        </div>
+        <p id="kpiLatestDetail" class="mt-1 text-xs text-slate-500 tabular-nums">-</p>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500">기간 내 최대 갭 (확대 고점)</span>
+          <span id="kpiMaxPeriod" class="text-xs font-semibold px-2 py-0.5 rounded bg-rose-50 text-rose-600">-</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiMaxGap" class="text-2xl font-bold text-rose-600 tabular-nums">-</span>
+          <span id="kpiMaxPct" class="text-xs font-medium text-slate-500 tabular-nums">-</span>
+        </div>
+        <p id="kpiMaxDetail" class="mt-1 text-xs text-slate-500 tabular-nums">-</p>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500">기간 내 최소 갭 (축소 저점)</span>
+          <span id="kpiMinPeriod" class="text-xs font-semibold px-2 py-0.5 rounded bg-teal-50 text-teal-600">-</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiMinGap" class="text-2xl font-bold text-teal-600 tabular-nums">-</span>
+          <span id="kpiMinPct" class="text-xs font-medium text-slate-500 tabular-nums">-</span>
+        </div>
+        <p id="kpiMinDetail" class="mt-1 text-xs text-slate-500 tabular-nums">-</p>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500">조회 구간 평균 갭 / 상대비율</span>
+          <span id="kpiCount" class="text-xs font-semibold px-2 py-0.5 rounded bg-indigo-50 text-indigo-600">-</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiAvgGap" class="text-2xl font-bold text-slate-900 tabular-nums">-</span>
+          <span id="kpiAvgRatio" class="text-xs font-semibold text-slate-600 tabular-nums">-</span>
+        </div>
+        <p class="mt-1 text-xs text-slate-500">A/B 가격비율 및 평균 스프레드</p>
+      </div>
+    </section>
+
+    <!-- 메인 차트 영역 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- 좌측: 실거래가 추이 + 갭 복합 차트 (7칸) -->
+      <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">1. 단지별 실거래가 추이 및 가격 갭(억 원)</h2>
+            <p class="text-xs text-slate-500">두 단지의 매매 실거래가 흐름(선)과 거래가 차이(막대) 동시 비교</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+              <input type="checkbox" id="toggleLineA" checked class="rounded text-blue-600 focus:ring-blue-500" />
+              <span class="text-blue-700 font-medium" id="legendLabelA">가양우성</span>
+            </label>
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+              <input type="checkbox" id="toggleLineB" checked class="rounded text-emerald-600 focus:ring-emerald-500" />
+              <span class="text-emerald-700 font-medium" id="legendLabelB">가양6단지</span>
+            </label>
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+              <input type="checkbox" id="toggleBarGap" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
+              <span class="text-indigo-700 font-medium">가격갭(억)</span>
+            </label>
+          </div>
+        </div>
+        <div class="relative h-80 sm:h-96 w-full">
+          <canvas id="mainPriceChart"></canvas>
+        </div>
+      </div>
+
+      <!-- 우측: 가격 갭 & 갭 비율(%) 전용 시계열 차트 (5칸) -->
+      <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">2. 가격 갭(억 원) 및 괴리율(%) 흐름</h2>
+            <p class="text-xs text-slate-500">갭 확대·축소 사이클과 상대적 가격 격차(%) 추이</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+              <input type="checkbox" id="toggleGapPct" checked class="rounded text-amber-600 focus:ring-amber-500" />
+              <span class="text-amber-700 font-medium">괴리율(%) 표시</span>
+            </label>
+          </div>
+        </div>
+        <div class="relative h-80 sm:h-96 w-full">
+          <canvas id="gapDetailChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 데이터 입력 및 편집 테이블 -->
+    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">3. 시계열 실거래가 데이터 테이블 (직접 수정 · 행 추가 가능)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            이미지 내 실제 거래 금액(단위: <strong>억 원</strong>, 예: 8억 5,000만 원 → <code class="bg-slate-100 px-1 rounded">8.50</code>)을 입력하면 차트가 즉시 업데이트됩니다.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="text" id="newPeriod" placeholder="시점 (예: 2026-Q4)" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg w-32 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input type="number" step="0.01" id="newPriceA" placeholder="가양우성 (억)" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg w-28 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input type="number" step="0.01" id="newPriceB" placeholder="가양6단지 (억)" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg w-28 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input type="text" id="newNote" placeholder="비고 (면적/층 등)" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg w-36 focus:outline-none focus:ring-2 focus:ring-slate-400" />
+          <button id="btnAddRow" class="px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition">
+            + 행 추가
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[440px]">
+        <table class="min-w-full divide-y divide-slate-200 text-sm">
+          <thead class="bg-slate-50 sticky top-0 z-10">
+            <tr>
+              <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600">시점 (연도/분기)</th>
+              <th id="thAptA" class="px-4 py-3 text-right text-xs font-semibold text-blue-700">가양우성 (억 원)</th>
+              <th id="thAptB" class="px-4 py-3 text-right text-xs font-semibold text-emerald-700">가양6단지 (억 원)</th>
+              <th class="px-4 py-3 text-right text-xs font-semibold text-indigo-700">가격 갭 (억 원)</th>
+              <th class="px-4 py-3 text-right text-xs font-semibold text-amber-700">괴리율 (%)</th>
+              <th class="px-4 py-3 text-right text-xs font-semibold text-slate-600">가격 비율 (A/B)</th>
+              <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600">비고 (면적/동향)</th>
+              <th class="px-4 py-3 text-center text-xs font-semibold text-slate-600">삭제</th>
+            </tr>
+          </thead>
+          <tbody id="dataTableBody" class="divide-y divide-slate-100 bg-white">
+            <!-- JS 렌더링 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // 2015년 이후 가양우성 vs 가양6단지 실거래 흐름 확인용 기본 샘플 데이터 (단위: 억 원)
+    const DEFAULT_DATA = [
+      { period: '2015-H1', priceA: 4.15, priceB: 3.30, note: '2015년 상반기 기준점 (샘플)' },
+      { period: '2015-H2', priceA: 4.35, priceB: 3.45, note: '전세가율 상승기' },
+      { period: '2016-H1', priceA: 4.50, priceB: 3.55, note: '완만한 동반 상승' },
+      { period: '2016-H2', priceA: 4.85, priceB: 3.80, note: '마곡지구 입주 본격화 영향' },
+      { period: '2017-H1', priceA: 5.10, priceB: 3.95, note: '8.2 대책 이전 상승' },
+      { period: '2017-H2', priceA: 5.45, priceB: 4.20, note: '강서구 일대 키맞추기' },
+      { period: '2018-H1', priceA: 6.10, priceB: 4.65, note: '9.13 대책 전 급등기' },
+      { period: '2018-H2', priceA: 6.75, priceB: 5.10, note: '상급지·중대형 선호로 갭 확대' },
+      { period: '2019-H1', priceA: 6.55, priceB: 4.95, note: '거래 위축 및 숨고르기' },
+      { period: '2019-H2', priceA: 7.30, priceB: 5.45, note: '12.16 대책 전후 반등' },
+      { period: '2020-H1', priceA: 7.80, priceB: 5.85, note: '저금리 유동성 장세 진입' },
+      { period: '2020-H2', priceA: 8.95, priceB: 6.70, note: '패닉바잉·전세난 동반 상승' },
+      { period: '2021-H1', priceA: 10.20, priceB: 7.55, note: '10억 클럽 진입 및 갭 확대' },
+      { period: '2021-H2', priceA: 11.40, priceB: 8.30, note: '전고점 부근 도달 (최대 갭 구간)' },
+      { period: '2022-H1', priceA: 11.10, priceB: 8.15, note: '금리 인상 시작·거래 절벽' },
+      { period: '2022-H2', priceA: 8.90, priceB: 6.60, note: '급매물 소화 및 동반 하락' },
+      { period: '2023-H1', priceA: 9.35, priceB: 7.05, note: '특례보금자리론·급매 소진 반등' },
+      { period: '2023-H2', priceA: 9.85, priceB: 7.40, note: '재건축 기대감(노후계획도시 특별법)' },
+      { period: '2024-H1', priceA: 10.15, priceB: 7.65, note: '가양택지 지구단위계획 이슈' },
+      { period: '2024-H2', priceA: 10.65, priceB: 7.95, note: '선도지구·통합재건축 관심 반영' },
+      { period: '2025-H1', priceA: 11.05, priceB: 8.20, note: '전고점 회복 시도' },
+      { period: '2025-H2', priceA: 11.45, priceB: 8.45, note: '완만한 상승세 지속' },
+      { period: '2026-H1', priceA: 11.80, priceB: 8.65, note: '최근 실거래 기준 (샘플)' }
+    ];
+
+    let seriesData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    let mainChartInstance = null;
+    let gapChartInstance = null;
+
+    // DOM 참조
+    const inputNameA = document.getElementById('inputNameA');
+    const inputNameB = document.getElementById('inputNameB');
+    const selectStartYear = document.getElementById('selectStartYear');
+    const selectEndYear = document.getElementById('selectEndYear');
+    const selectGapMode = document.getElementById('selectGapMode');
+    const toggleLineA = document.getElementById('toggleLineA');
+    const toggleLineB = document.getElementById('toggleLineB');
+    const toggleBarGap = document.getElementById('toggleBarGap');
+    const toggleGapPct = document.getElementById('toggleGapPct');
+
+    function extractYear(periodStr) {
+      const match = String(periodStr).match(/(20\d{2})/);
+      return match ? parseInt(match[1], 10) : 2015;
+    }
+
+    function populateYearFilters() {
+      const years = Array.from(new Set(seriesData.map(d => extractYear(d.period)))).sort((a, b) => a - b);
+      const minY = years.length ? years[0] : 2015;
+      const maxY = years.length ? years[years.length - 1] : 2026;
+
+      const prevStart = parseInt(selectStartYear.value, 10) || minY;
+      const prevEnd = parseInt(selectEndYear.value, 10) || maxY;
+
+      selectStartYear.innerHTML = '';
+      selectEndYear.innerHTML = '';
+
+      for (let y = minY; y <= maxY; y++) {
+        const opt1 = new Option(`${y}년`, y);
+        const opt2 = new Option(`${y}년`, y);
+        selectStartYear.add(opt1);
+        selectEndYear.add(opt2);
+      }
+
+      selectStartYear.value = Math.max(minY, Math.min(prevStart, maxY));
+      selectEndYear.value = Math.max(parseInt(selectStartYear.value, 10), Math.min(prevEnd, maxY));
+    }
+
+    function getFilteredData() {
+      const startY = parseInt(selectStartYear.value, 10);
+      const endY = parseInt(selectEndYear.value, 10);
+      return seriesData
+        .filter(d => {
+          const y = extractYear(d.period);
+          return y >= startY && y <= endY;
+        })
+        .sort((a, b) => a.period.localeCompare(b.period));
+    }
+
+    function computeMetrics(row, mode) {
+      const rawGap = Number((row.priceA - row.priceB).toFixed(2));
+      const gap = mode === 'abs' ? Math.abs(rawGap) : rawGap;
+      const pct = row.priceB > 0 ? Number(((gap / row.priceB) * 100).toFixed(1)) : 0;
+      const ratio = row.priceB > 0 ? Number((row.priceA / row.priceB).toFixed(2)) : 0;
+      return { rawGap, gap, pct, ratio };
+    }
+
+    function updateLabels() {
+      const nameA = inputNameA.value.trim() || '아파트 A';
+      const nameB = inputNameB.value.trim() || '아파트 B';
+
+      document.getElementById('headerAptA').textContent = nameA;
+      document.getElementById('headerAptB').textContent = nameB;
+      document.getElementById('legendLabelA').textContent = nameA;
+      document.getElementById('legendLabelB').textContent = nameB;
+      document.getElementById('thAptA').textContent = `${nameA} (억 원)`;
+      document.getElementById('thAptB').textContent = `${nameB} (억 원)`;
+      document.getElementById('newPriceA').placeholder = `${nameA} (억)`;
+      document.getElementById('newPriceB').placeholder = `${nameB} (억)`;
+
+      selectGapMode.options[0].text = `부호 포함 갭 (${nameA} - ${nameB})`;
+      selectGapMode.options[1].text = `절대값 갭 (|${nameA} - ${nameB}|)`;
+    }
+
+    function updateKpis(filtered) {
+      const nameA = inputNameA.value.trim() || '아파트 A';
+      const nameB = inputNameB.value.trim() || '아파트 B';
+      const mode = selectGapMode.value;
+
+      if (!filtered.length) {
+        ['kpiLatestGap', 'kpiMaxGap', 'kpiMinGap', 'kpiAvgGap'].forEach(id => {
+          document.getElementById(id).textContent = '-';
+        });
+        return;
+      }
+
+      const enriched = filtered.map(r => ({ ...r, ...computeMetrics(r, mode) }));
+      const latest = enriched[enriched.length - 1];
+
+      let maxItem = enriched[0];
+      let minItem = enriched[0];
+      let sumGap = 0;
+      let sumRatio = 0;
+
+      enriched.forEach(item => {
+        if (item.gap > maxItem.gap) maxItem = item;
+        if (item.gap < minItem.gap) minItem = item;
+        sumGap += item.gap;
+        sumRatio += item.ratio;
+      });
+
+      const avgGap = (sumGap / enriched.length).toFixed(2);
+      const avgRatio = (sumRatio / enriched.length).toFixed(2);
+
+      document.getElementById('kpiLatestPeriod').textContent = latest.period;
+      document.getElementById('kpiLatestGap').textContent = `${latest.gap >= 0 && mode === 'signed' ? '+' : ''}${latest.gap.toFixed(2)}억`;
+      document.getElementById('kpiLatestPct').textContent = `(${latest.pct >= 0 && mode === 'signed' ? '+' : ''}${latest.pct}%)`;
+      document.getElementById('kpiLatestDetail').textContent = `${nameA} ${latest.priceA.toFixed(2)}억 vs ${nameB} ${latest.priceB.toFixed(2)}억`;
+
+      document.getElementById('kpiMaxPeriod').textContent = maxItem.period;
+      document.getElementById('kpiMaxGap').textContent = `${maxItem.gap.toFixed(2)}억`;
+      document.getElementById('kpiMaxPct').textContent = `(${maxItem.pct}%)`;
+      document.getElementById('kpiMaxDetail').textContent = `${nameA} ${maxItem.priceA.toFixed(2)}억 vs ${nameB} ${maxItem.priceB.toFixed(2)}억`;
+
+      document.getElementById('kpiMinPeriod').textContent = minItem.period;
+      document.getElementById('kpiMinGap').textContent = `${minItem.gap.toFixed(2)}억`;
+      document.getElementById('kpiMinPct').textContent = `(${minItem.pct}%)`;
+      document.getElementById('kpiMinDetail').textContent = `${nameA} ${minItem.priceA.toFixed(2)}억 vs ${nameB} ${minItem.priceB.toFixed(2)}억`;
+
+      document.getElementById('kpiCount').textContent = `총 ${enriched.length}개 구간`;
+      document.getElementById('kpiAvgGap').textContent = `${avgGap}억`;
+      document.getElementById('kpiAvgRatio').textContent = `(평균 ${avgRatio}배)`;
+    }
+
+    function renderCharts(filtered) {
+      const nameA = inputNameA.value.trim() || '아파트 A';
+      const nameB = inputNameB.value.trim() || '아파트 B';
+      const mode = selectGapMode.value;
+
+      const labels = filtered.map(d => d.period);
+      const pricesA = filtered.map(d => d.priceA);
+      const pricesB = filtered.map(d => d.priceB);
+      const gaps = filtered.map(d => computeMetrics(d, mode).gap);
+      const pcts = filtered.map(d => computeMetrics(d, mode).pct);
+
+      // 1. 메인 복합 차트
+      const ctxMain = document.getElementById('mainPriceChart').getContext('2d');
+      if (mainChartInstance) mainChartInstance.destroy();
+
+      const datasetsMain = [];
+      if (toggleLineA.checked) {
+        datasetsMain.push({
+          type: 'line',
+          label: `${nameA} 실거래가 (억)`,
+          data: pricesA,
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37, 99, 235, 0.1)',
+          borderWidth: 2.5,
+          pointRadius: 3.5,
+          pointHoverRadius: 6,
+          tension: 0.25,
+          yAxisID: 'yPrice',
+          order: 1
+        });
+      }
+      if (toggleLineB.checked) {
+        datasetsMain.push({
+          type: 'line',
+          label: `${nameB} 실거래가 (억)`,
+          data: pricesB,
+          borderColor: '#059669',
+          backgroundColor: 'rgba(5, 150, 105, 0.1)',
+          borderWidth: 2.5,
+          pointRadius: 3.5,
+          pointHoverRadius: 6,
+          tension: 0.25,
+          yAxisID: 'yPrice',
+          order: 2
+        });
+      }
+      if (toggleBarGap.checked) {
+        datasetsMain.push({
+          type: 'bar',
+          label: '가격 갭 (억 원)',
+          data: gaps,
+          backgroundColor: gaps.map(v => v >= 0 ? 'rgba(99, 102, 241, 0.25)' : 'rgba(244, 63, 94, 0.25)'),
+          borderColor: gaps.map(v => v >= 0 ? 'rgba(99, 102, 241, 0.7)' : 'rgba(244, 63, 94, 0.7)'),
+          borderWidth: 1,
+          borderRadius: 4,
+          yAxisID: 'yGap',
+          order: 3
+        });
+      }
+
+      mainChartInstance = new Chart(ctxMain, {
+        data: { labels, datasets: datasetsMain },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
+            tooltip: {
+              backgroundColor: 'rgba(15, 23, 42, 0.92)',
+              padding: 10,
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}억 원`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 11 }, maxRotation: 45, minRotation: 0 }
+            },
+            yPrice: {
+              type: 'linear',
+              position: 'left',
+              title: { display: true, text: '실거래가 (억 원)', font: { size: 11, weight: '600' }, color: '#475569' },
+              grid: { color: '#f1f5f9' },
+              ticks: { callback: v => `${v}억`, font: { size: 11 } }
+            },
+            yGap: {
+              type: 'linear',
+              position: 'right',
+              title: { display: true, text: '가격 갭 (억 원)', font: { size: 11, weight: '600' }, color: '#4f46e5' },
+              grid: { drawOnChartArea: false },
+              ticks: { callback: v => `${v}억`, font: { size: 11 }, color: '#4f46e5' }
+            }
+          }
+        }
+      });
+
+      // 2. 우측 가격 갭 & 괴리율 전용 차트
+      const ctxGap = document.getElementById('gapDetailChart').getContext('2d');
+      if (gapChartInstance) gapChartInstance.destroy();
+
+      const datasetsGap = [
+        {
+          type: 'line',
+          label: '가격 갭 (억 원)',
+          data: gaps,
+          borderColor: '#4f46e5',
+          backgroundColor: 'rgba(79, 70, 229, 0.14)',
+          fill: true,
+          borderWidth: 2.5,
+          pointRadius: 3.5,
+          pointHoverRadius: 6,
+          tension: 0.28,
+          yAxisID: 'yGapOnly'
+        }
+      ];
+
+      if (toggleGapPct.checked) {
+        datasetsGap.push({
+          type: 'line',
+          label: `괴리율 (대비 ${nameB} %)`,
+          data: pcts,
+          borderColor: '#d97706',
+          backgroundColor: 'transparent',
+          borderDash: [5, 4],
+          borderWidth: 2,
+          pointRadius: 3,
+          pointHoverRadius: 5,
+          tension: 0.28,
+          yAxisID: 'yPct'
+        });
+      }
+
+      gapChartInstance = new Chart(ctxGap, {
+        data: { labels, datasets: datasetsGap },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
+            tooltip: {
+              backgroundColor: 'rgba(15, 23, 42, 0.92)',
+              padding: 10,
+              callbacks: {
+                label: (ctx) => {
+                  const unit = ctx.dataset.yAxisID === 'yPct' ? '%' : '억 원';
+                  return `${ctx.dataset.label}: ${ctx.parsed.y}${unit}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 11 }, maxRotation: 45, minRotation: 0 }
+            },
+            yGapOnly: {
+              type: 'linear',
+              position: 'left',
+              title: { display: true, text: '가격 갭 (억 원)', font: { size: 11, weight: '600' }, color: '#4f46e5' },
+              grid: { color: '#f1f5f9' },
+              ticks: { callback: v => `${v}억`, font: { size: 11 } }
+            },
+            yPct: {
+              type: 'linear',
+              position: 'right',
+              display: toggleGapPct.checked,
+              title: { display: true, text: '괴리율 (%)', font: { size: 11, weight: '600' }, color: '#d97706' },
+              grid: { drawOnChartArea: false },
+              ticks: { callback: v => `${v}%`, font: { size: 11 }, color: '#d97706' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('dataTableBody');
+      const mode = selectGapMode.value;
+      const sortedAll = [...seriesData].sort((a, b) => a.period.localeCompare(b.period));
+
+      tbody.innerHTML = '';
+      sortedAll.forEach((row) => {
+        const originalIdx = seriesData.indexOf(row);
+        const { gap, pct, ratio } = computeMetrics(row, mode);
+        const gapColor = gap > 0 ? 'text-indigo-700 font-semibold' : (gap < 0 ? 'text-rose-600 font-semibold' : 'text-slate-600');
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80 transition';
+        tr.innerHTML = `
+          <td class="px-4 py-2 whitespace-nowrap">
+            <input type="text" value="${row.period}" data-idx="${originalIdx}" data-field="period"
+              class="table-edit w-24 px-2 py-1 text-xs font-medium text-slate-800 border border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-white rounded bg-transparent focus:outline-none" />
+          </td>
+          <td class="px-4 py-2 whitespace-nowrap text-right">
+            <input type="number" step="0.01" value="${row.priceA.toFixed(2)}" data-idx="${originalIdx}" data-field="priceA"
+              class="table-edit w-24 px-2 py-1 text-xs text-right font-semibold text-blue-700 tabular-nums border border-transparent hover:border-slate-300 focus:border-blue-500 focus:bg-white rounded bg-transparent focus:outline-none" />
+          </td>
+          <td class="px-4 py-2 whitespace-nowrap text-right">
+            <input type="number" step="0.01" value="${row.priceB.toFixed(2)}" data-idx="${originalIdx}" data-field="priceB"
+              class="table-edit w-24 px-2 py-1 text-xs text-right font-semibold text-emerald-700 tabular-nums border border-transparent hover:border-slate-300 focus:border-emerald-500 focus:bg-white rounded bg-transparent focus:outline-none" />
+          </td>
+          <td class="px-4 py-2 whitespace-nowrap text-right text-xs tabular-nums ${gapColor}">
+            ${gap >= 0 && mode === 'signed' ? '+' : ''}${gap.toFixed(2)}억
+          </td>
+          <td class="px-4 py-2 whitespace-nowrap text-right text-xs tabular-nums text-amber-700 font-medium">
+            ${pct >= 0 && mode === 'signed' ? '+' : ''}${pct.toFixed(1)}%
+          </td>
+          <td class="px-4 py-2 whitespace-nowrap text-right text-xs tabular-nums text-slate-600">
+            ${ratio.toFixed(2)}배
+          </td>
+          <td class="px-4 py-2">
+            <input type="text" value="${row.note || ''}" data-idx="${originalIdx}" data-field="note"
+              class="table-edit w-full min-w-[160px] px-2 py-1 text-xs text-slate-600 border border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-white rounded bg-transparent focus:outline-none" />
+          </td>
+          <td class="px-4 py-2 text-center">
+            <button data-idx="${originalIdx}" class="btn-delete-row text-slate-400 hover:text-rose-600 transition p-1" title="행 삭제">
+              <svg class="w-4 h-4 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.querySelectorAll('.table-edit').forEach(input => {
+        input.addEventListener('change', (e) => {
+          const idx = parseInt(e.target.dataset.idx, 10);
+          const field = e.target.dataset.field;
+          if (field === 'priceA' || field === 'priceB') {
+            const val = parseFloat(e.target.value);
+            if (!isNaN(val)) seriesData[idx][field] = val;
+          } else {
+            seriesData[idx][field] = e.target.value.trim();
+          }
+          populateYearFilters();
+          refreshAll();
+        });
+      });
+
+      document.querySelectorAll('.btn-delete-row').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const idx = parseInt(e.currentTarget.dataset.idx, 10);
+          seriesData.splice(idx, 1);
+          populateYearFilters();
+          refreshAll();
+        });
+      });
+    }
+
+    function refreshAll() {
+      updateLabels();
+      const filtered = getFilteredData();
+      updateKpis(filtered);
+      renderCharts(filtered);
+      renderTable();
+    }
+
+    // 이벤트 바인딩
+    [inputNameA, inputNameB].forEach(el => el.addEventListener('input', refreshAll));
+    [selectStartYear, selectEndYear, selectGapMode, toggleLineA, toggleLineB, toggleBarGap, toggleGapPct]
+      .forEach(el => el.addEventListener('change', refreshAll));
+
+    document.getElementById('btnAddRow').addEventListener('click', () => {
+      const period = document.getElementById('newPeriod').value.trim();
+      const priceA = parseFloat(document.getElementById('newPriceA').value);
+      const priceB = parseFloat(document.getElementById('newPriceB').value);
+      const note = document.getElementById('newNote').value.trim();
+
+      if (!period || isNaN(priceA) || isNaN(priceB)) {
+        alert('시점과 두 단지의 실거래가(숫자)를 모두 입력해주세요.');
+        return;
+      }
+      seriesData.push({ period, priceA, priceB, note });
+      document.getElementById('newPeriod').value = '';
+      document.getElementById('newPriceA').value = '';
+      document.getElementById('newPriceB').value = '';
+      document.getElementById('newNote').value = '';
+      populateYearFilters();
+      refreshAll();
+    });
+
+    document.getElementById('btnResetSample').addEventListener('click', () => {
+      seriesData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      inputNameA.value = '가양우성';
+      inputNameB.value = '가양6단지';
+      populateYearFilters();
+      selectStartYear.value = 2015;
+      selectEndYear.value = 2026;
+      refreshAll();
+    });
+
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const nameA = inputNameA.value.trim() || '아파트A';
+      const nameB = inputNameB.value.trim() || '아파트B';
+      const mode = selectGapMode.value;
+      const header = ['시점', `${nameA}(억)`, `${nameB}(억)`, '가격갭(억)', '괴리율(%)', '가격비율(A/B)', '비고'];
+      const rows = [...seriesData]
+        .sort((a, b) => a.period.localeCompare(b.period))
+        .map(r => {
+          const { gap, pct, ratio } = computeMetrics(r, mode);
+          return [r.period, r.priceA.toFixed(2), r.priceB.toFixed(2), gap.toFixed(2), pct.toFixed(1), ratio.toFixed(2), `"${(r.note || '').replace(/"/g, '""')}"`].join(',');
+        });
+
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + [header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${nameA}_vs_${nameB}_실거래가갭_시계열.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('inputImportCsv').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const lines = evt.target.result.split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) return;
+        const parsed = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(',');
+          if (cols.length >= 3) {
+            const period = cols[0].trim();
+            const priceA = parseFloat(cols[1]);
+            const priceB = parseFloat(cols[2]);
+            const note = cols.length >= 7 ? cols[6].replace(/^"|"$/g, '').trim() : (cols[3] || '').trim();
+            if (period && !isNaN(priceA) && !isNaN(priceB)) {
+              parsed.push({ period, priceA, priceB, note });
+            }
+          }
+        }
+        if (parsed.length) {
+          seriesData = parsed;
+          populateYearFilters();
+          refreshAll();
+        } else {
+          alert('유효한 CSV 데이터 형식이 아닙니다. (1열: 시점, 2열: 단지A 가격, 3열: 단지B 가격)');
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+      e.target.value = '';
+    });
+
+    // 초기화
+    populateYearFilters();
+    refreshAll();
+  </script>
+</body>
+</html>
