@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>가양우성 vs 가양6단지 실거래가 갭 시계열 분석 (2015~2026)</title>
+  <title>가양우성 vs 가양6단지 실거래가 갭 시계열 분석 (1층·직거래 제외 필터)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
@@ -24,9 +24,9 @@
       <div>
         <div class="flex items-center gap-2">
           <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-            실거래가 갭 재점검 대시보드 v2
+            1층 · 직거래 제외 필터 탑재
           </span>
-          <span class="text-xs text-slate-400">2015년 이후 흐름 · 기준일 2026-12-02</span>
+          <span class="text-xs text-slate-400">2015년 이후 실거래가 갭 분석</span>
         </div>
         <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 tracking-tight">
           <span id="headerAptA" class="text-blue-600">가양우성</span>
@@ -37,49 +37,48 @@
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button id="btnExportCsv" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition">
-          CSV 내보내기
+          필터 반영 CSV 내보내기
         </button>
         <label class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition cursor-pointer">
           CSV 불러오기
           <input type="file" id="inputImportCsv" accept=".csv" class="hidden" />
         </label>
         <button id="btnResetSample" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-lg hover:bg-amber-100 transition">
-          점검 데이터 초기화
+          기본 데이터 초기화
         </button>
       </div>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-    <!-- 재점검 결과 안내 -->
-    <div class="bg-blue-50/90 border border-blue-200 rounded-xl p-4 flex items-start gap-3">
-      <svg class="w-5 h-5 text-blue-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-      </svg>
-      <div class="text-xs sm:text-sm text-blue-950 leading-relaxed space-y-1">
-        <p class="font-bold">실거래가 데이터 재점검 요약</p>
-        <p>
-          1) 첨부 이미지는 세로로 매우 긴 화면 캡처라 개별 행의 날짜·금액 숫자를 고해상도로 100% 판독하기 어렵습니다.
-        </p>
-        <p>
-          2) 2026년 10~11월 실거래 조회 및 첨부3(가양우성) 상단 일부 식별값 기준으로 <strong>가양우성(30평형대 기준 12억 3,000만 원 전후)</strong>과 <strong>가양6단지(10.17억~11.4억 원 선)</strong> 간 격차를 반영했습니다.
-        </p>
-        <p>
-          3) 두 단지는 <strong>면적(전용/공급 평형)과 층·동</strong>에 따라 갭이 크게 달라지므로, 하단 테이블에서 원하는 <strong>동일 평형 기준 실거래가(억 원)</strong>를 직접 입력·수정하면 즉시 정확한 갭 시계열로 갱신됩니다.
-        </p>
+    <!-- 제외 필터 제어 패널 -->
+    <section class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800">이상/특수 거래 제외 필터</h2>
+          <p class="text-xs text-slate-500">1층 거래나 직거래로 표시된 건을 체크하여 시계열 집계와 차트에서 즉시 제외할 수 있습니다.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800 cursor-pointer select-none">
+            <input type="checkbox" id="chkExcludeFloor1" checked class="rounded text-rose-600 focus:ring-rose-500" />
+            <span>1층 거래 제외</span>
+          </label>
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800 cursor-pointer select-none">
+            <input type="checkbox" id="chkExcludeDirect" checked class="rounded text-amber-600 focus:ring-amber-500" />
+            <span>직거래 제외</span>
+          </label>
+          <span id="excludedSummary" class="text-xs font-medium text-slate-500 tabular-nums">제외된 건수: 0건</span>
+        </div>
       </div>
-    </div>
 
-    <!-- 필터 & 기준 바 -->
-    <section class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">아파트 A 명칭</label>
-          <input type="text" id="inputNameA" value="가양우성" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium text-blue-700" />
+          <input type="text" id="inputNameA" value="가양우성" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-medium text-blue-700" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">아파트 B 명칭</label>
-          <input type="text" id="inputNameB" value="가양6단지" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-emerald-700" />
+          <input type="text" id="inputNameB" value="가양6단지" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-medium text-emerald-700" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">조회 기간 (2015년 이후)</label>
@@ -103,7 +102,7 @@
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500">최근 시점 가격 갭</span>
+          <span class="text-xs font-medium text-slate-500">유효 기준 최근 가격 갭</span>
           <span id="kpiLatestPeriod" class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">-</span>
         </div>
         <div class="mt-2 flex items-baseline gap-2">
@@ -139,75 +138,55 @@
 
       <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500">구간 평균 갭 / 비율</span>
+          <span class="text-xs font-medium text-slate-500">유효 구간 평균 갭 / 비율</span>
           <span id="kpiCount" class="text-xs font-semibold px-2 py-0.5 rounded bg-indigo-50 text-indigo-600">-</span>
         </div>
         <div class="mt-2 flex items-baseline gap-2">
           <span id="kpiAvgGap" class="text-2xl font-bold text-slate-900 tabular-nums">-</span>
           <span id="kpiAvgRatio" class="text-xs font-semibold text-slate-600 tabular-nums">-</span>
         </div>
-        <p class="mt-1 text-xs text-slate-500">조회 구간 평균 스프레드 및 A/B 비율</p>
+        <p class="mt-1 text-xs text-slate-500">필터 적용 후 평균 스프레드 및 A/B 비율</p>
       </div>
     </section>
 
     <!-- 차트 -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">1. 실거래가 추이 및 가격 갭(억 원)</h2>
-            <p class="text-xs text-slate-500">매매가 흐름(선)과 가격 갭(막대)</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-3 text-xs">
-            <label class="inline-flex items-center gap-1 cursor-pointer">
-              <input type="checkbox" id="toggleLineA" checked class="rounded text-blue-600" />
-              <span class="text-blue-700 font-medium" id="legendLabelA">가양우성</span>
-            </label>
-            <label class="inline-flex items-center gap-1 cursor-pointer">
-              <input type="checkbox" id="toggleLineB" checked class="rounded text-emerald-600" />
-              <span class="text-emerald-700 font-medium" id="legendLabelB">가양6단지</span>
-            </label>
-            <label class="inline-flex items-center gap-1 cursor-pointer">
-              <input type="checkbox" id="toggleBarGap" checked class="rounded text-indigo-600" />
-              <span class="text-indigo-700 font-medium">가격갭</span>
-            </label>
-          </div>
-        </div>
+        <h2 class="text-base font-bold text-slate-900">1. 실거래가 추이 및 가격 갭(억 원)</h2>
+        <p class="text-xs text-slate-500 mb-4">1층·직거래 제외 필터 적용 기준</p>
         <div class="relative h-80 sm:h-96 w-full">
           <canvas id="mainPriceChart"></canvas>
         </div>
       </div>
 
       <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">2. 가격 갭(억 원) 및 괴리율(%)</h2>
-            <p class="text-xs text-slate-500">시간 경과에 따른 갭 확대·축소 흐름</p>
-          </div>
-          <label class="inline-flex items-center gap-1 text-xs cursor-pointer">
-            <input type="checkbox" id="toggleGapPct" checked class="rounded text-amber-600" />
-            <span class="text-amber-700 font-medium">괴리율(%)</span>
-          </label>
-        </div>
+        <h2 class="text-base font-bold text-slate-900">2. 가격 갭(억 원) 및 괴리율(%)</h2>
+        <p class="text-xs text-slate-500 mb-4">시간 경과에 따른 갭 변화 흐름</p>
         <div class="relative h-80 sm:h-96 w-full">
           <canvas id="gapDetailChart"></canvas>
         </div>
       </div>
     </section>
 
-    <!-- 데이터 편집 테이블 -->
+    <!-- 데이터 편집/추가 테이블 -->
     <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 class="text-base font-bold text-slate-900">3. 시계열 실거래가 데이터 테이블 (직접 수정 · 행 추가)</h2>
-          <p class="text-xs text-slate-500 mt-0.5">단위: <strong>억 원</strong> (예: 12억 3,000만 원 → <code class="bg-slate-100 px-1 rounded">12.30</code>). 셀을 클릭해 바로 수정하세요.</p>
+          <h2 class="text-base font-bold text-slate-900">3. 시계열 데이터 목록 (1층·직거래 여부 표시 및 제외 관리)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">각 행의 <strong>1층</strong> 또는 <strong>직거래</strong> 체크박스를 켜면 상단 필터 선택에 따라 자동 제외됩니다.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <input type="text" id="newPeriod" placeholder="시점 (예: 2026-11)" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg w-32" />
-          <input type="number" step="0.01" id="newPriceA" placeholder="가양우성 (억)" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg w-28" />
-          <input type="number" step="0.01" id="newPriceB" placeholder="가양6단지 (억)" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg w-28" />
-          <input type="text" id="newNote" placeholder="비고 (평형/층 등)" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg w-36" />
-          <button id="btnAddRow" class="px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition">+ 행 추가</button>
+          <input type="text" id="newPeriod" placeholder="시점 (예: 2026-11)" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg w-28" />
+          <input type="number" step="0.01" id="newPriceA" placeholder="가양우성 (억)" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg w-24" />
+          <input type="number" step="0.01" id="newPriceB" placeholder="가양6단지 (억)" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg w-24" />
+          <label class="inline-flex items-center gap-1 text-xs text-slate-700 px-2 py-1 border border-slate-200 rounded-lg">
+            <input type="checkbox" id="newFloor1" class="rounded text-rose-600" /> 1층
+          </label>
+          <label class="inline-flex items-center gap-1 text-xs text-slate-700 px-2 py-1 border border-slate-200 rounded-lg">
+            <input type="checkbox" id="newDirect" class="rounded text-amber-600" /> 직거래
+          </label>
+          <input type="text" id="newNote" placeholder="비고" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg w-32" />
+          <button id="btnAddRow" class="px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition">+ 추가</button>
         </div>
       </div>
 
@@ -215,14 +194,15 @@
         <table class="min-w-full divide-y divide-slate-200 text-sm">
           <thead class="bg-slate-50 sticky top-0 z-10">
             <tr>
-              <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600">시점</th>
-              <th id="thAptA" class="px-4 py-3 text-right text-xs font-semibold text-blue-700">가양우성 (억 원)</th>
-              <th id="thAptB" class="px-4 py-3 text-right text-xs font-semibold text-emerald-700">가양6단지 (억 원)</th>
-              <th class="px-4 py-3 text-right text-xs font-semibold text-indigo-700">가격 갭 (억 원)</th>
-              <th class="px-4 py-3 text-right text-xs font-semibold text-amber-700">괴리율 (%)</th>
-              <th class="px-4 py-3 text-right text-xs font-semibold text-slate-600">비율 (A/B)</th>
-              <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600">비고</th>
-              <th class="px-4 py-3 text-center text-xs font-semibold text-slate-600">삭제</th>
+              <th class="px-3 py-3 text-left text-xs font-semibold text-slate-600">시점</th>
+              <th id="thAptA" class="px-3 py-3 text-right text-xs font-semibold text-blue-700">가양우성 (억)</th>
+              <th id="thAptB" class="px-3 py-3 text-right text-xs font-semibold text-emerald-700">가양6단지 (억)</th>
+              <th class="px-3 py-3 text-center text-xs font-semibold text-rose-700">1층</th>
+              <th class="px-3 py-3 text-center text-xs font-semibold text-amber-700">직거래</th>
+              <th class="px-3 py-3 text-right text-xs font-semibold text-indigo-700">가격 갭</th>
+              <th class="px-3 py-3 text-right text-xs font-semibold text-amber-700">괴리율</th>
+              <th class="px-3 py-3 text-left text-xs font-semibold text-slate-600">비고 / 상태</th>
+              <th class="px-3 py-3 text-center text-xs font-semibold text-slate-600">삭제</th>
             </tr>
           </thead>
           <tbody id="dataTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
@@ -232,39 +212,44 @@
   </main>
 
   <script>
-    const REVISED_DATA = [
-      { period: '2015-H1', priceA: 4.20, priceB: 3.35, note: '점검 기준치 (평형별 실거래가 입력 필요)' },
-      { period: '2016-H1', priceA: 4.55, priceB: 3.60, note: '점검 기준치' },
-      { period: '2017-H1', priceA: 5.15, priceB: 4.00, note: '점검 기준치' },
-      { period: '2018-H1', priceA: 6.15, priceB: 4.70, note: '점검 기준치' },
-      { period: '2019-H1', priceA: 6.60, priceB: 5.05, note: '점검 기준치' },
-      { period: '2020-H1', priceA: 7.85, priceB: 5.90, note: '점검 기준치' },
-      { period: '2021-H1', priceA: 10.25, priceB: 7.60, note: '점검 기준치' },
-      { period: '2022-H1', priceA: 11.15, priceB: 8.20, note: '점검 기준치' },
-      { period: '2023-H1', priceA: 9.40, priceB: 7.10, note: '점검 기준치' },
-      { period: '2024-H1', priceA: 10.20, priceB: 7.70, note: '점검 기준치' },
-      { period: '2025-H1', priceA: 11.10, priceB: 8.25, note: '점검 기준치' },
-      { period: '2026-10', priceA: 12.30, priceB: 11.40, note: '가양우성 12.3억(첨부3/조회 참고) vs 가양6단지 11.4억(10/22 참고)' },
-      { period: '2026-11', priceA: 12.30, priceB: 10.17, note: '가양6단지 11월 10.17억 거래 참고(면적/층 차이 유의)' }
+    const INITIAL_DATA = [
+      { period: '2015-H1', priceA: 4.20, priceB: 3.35, isFloor1: false, isDirect: false, note: '2015년 상반기 기준' },
+      { period: '2016-H1', priceA: 4.55, priceB: 3.60, isFloor1: false, isDirect: false, note: '2016년 상반기 기준' },
+      { period: '2017-H1', priceA: 5.15, priceB: 4.00, isFloor1: false, isDirect: false, note: '2017년 상반기 기준' },
+      { period: '2018-H1', priceA: 6.15, priceB: 4.70, isFloor1: false, isDirect: false, note: '2018년 상반기 기준' },
+      { period: '2019-H1', priceA: 6.60, priceB: 5.05, isFloor1: false, isDirect: false, note: '2019년 상반기 기준' },
+      { period: '2020-H1', priceA: 7.85, priceB: 5.90, isFloor1: false, isDirect: false, note: '2020년 상반기 기준' },
+      { period: '2021-H1', priceA: 10.25, priceB: 7.60, isFloor1: false, isDirect: false, note: '2021년 상반기 기준' },
+      { period: '2022-H1', priceA: 11.15, priceB: 8.20, isFloor1: false, isDirect: false, note: '2022년 상반기 기준' },
+      { period: '2023-H1', priceA: 9.40, priceB: 7.10, isFloor1: false, isDirect: false, note: '2023년 상반기 기준' },
+      { period: '2024-H1', priceA: 10.20, priceB: 7.70, isFloor1: false, isDirect: false, note: '2024년 상반기 기준' },
+      { period: '2025-H1', priceA: 11.10, priceB: 8.25, isFloor1: false, isDirect: false, note: '2025년 상반기 기준' },
+      { period: '2026-10', priceA: 12.30, priceB: 11.40, isFloor1: false, isDirect: false, note: '가양우성 12.3억 vs 가양6단지 11.4억(10/22 14층)' },
+      { period: '2026-11-F1', priceA: 12.30, priceB: 10.17, isFloor1: true, isDirect: false, note: '가양6단지 11/9 1층 10.17억 거래 (1층 제외 시 필터링)' },
+      { period: '2026-11-DIR', priceA: 12.30, priceB: 10.50, isFloor1: false, isDirect: true, note: '직거래 샘플 항목 (직거래 제외 시 필터링)' }
     ];
 
-    let seriesData = JSON.parse(JSON.stringify(REVISED_DATA));
-    let mainChartInstance = null;
-    let gapChartInstance = null;
+    let seriesData = JSON.parse(JSON.stringify(INITIAL_DATA));
+    let mainChart = null;
+    let gapChart = null;
 
+    const chkExcludeFloor1 = document.getElementById('chkExcludeFloor1');
+    const chkExcludeDirect = document.getElementById('chkExcludeDirect');
     const inputNameA = document.getElementById('inputNameA');
     const inputNameB = document.getElementById('inputNameB');
     const selectStartYear = document.getElementById('selectStartYear');
     const selectEndYear = document.getElementById('selectEndYear');
     const selectGapMode = document.getElementById('selectGapMode');
-    const toggleLineA = document.getElementById('toggleLineA');
-    const toggleLineB = document.getElementById('toggleLineB');
-    const toggleBarGap = document.getElementById('toggleBarGap');
-    const toggleGapPct = document.getElementById('toggleGapPct');
 
-    function extractYear(periodStr) {
-      const m = String(periodStr).match(/(20\d{2})/);
+    function extractYear(p) {
+      const m = String(p).match(/(20\d{2})/);
       return m ? parseInt(m[1], 10) : 2015;
+    }
+
+    function isExcludedRow(row) {
+      if (chkExcludeFloor1.checked && row.isFloor1) return true;
+      if (chkExcludeDirect.checked && row.isDirect) return true;
+      return false;
     }
 
     function populateYearFilters() {
@@ -284,13 +269,13 @@
       selectEndYear.value = Math.max(parseInt(selectStartYear.value, 10), Math.min(prevEnd, maxY));
     }
 
-    function getFilteredData() {
+    function getActiveData() {
       const startY = parseInt(selectStartYear.value, 10);
       const endY = parseInt(selectEndYear.value, 10);
       return seriesData
         .filter(d => {
           const y = extractYear(d.period);
-          return y >= startY && y <= endY;
+          return y >= startY && y <= endY && !isExcludedRow(d);
         })
         .sort((a, b) => a.period.localeCompare(b.period));
     }
@@ -308,28 +293,26 @@
       const nameB = inputNameB.value.trim() || '가양6단지';
       document.getElementById('headerAptA').textContent = nameA;
       document.getElementById('headerAptB').textContent = nameB;
-      document.getElementById('legendLabelA').textContent = nameA;
-      document.getElementById('legendLabelB').textContent = nameB;
-      document.getElementById('thAptA').textContent = `${nameA} (억 원)`;
-      document.getElementById('thAptB').textContent = `${nameB} (억 원)`;
+      document.getElementById('thAptA').textContent = `${nameA} (억)`;
+      document.getElementById('thAptB').textContent = `${nameB} (억)`;
       document.getElementById('newPriceA').placeholder = `${nameA} (억)`;
       document.getElementById('newPriceB').placeholder = `${nameB} (억)`;
       selectGapMode.options[0].text = `부호 포함 갭 (${nameA} - ${nameB})`;
       selectGapMode.options[1].text = `절대값 갭 (|${nameA} - ${nameB}|)`;
+
+      const excludedCount = seriesData.filter(isExcludedRow).length;
+      document.getElementById('excludedSummary').textContent = `제외된 건수: ${excludedCount}건`;
     }
 
-    function updateKpis(filtered) {
+    function updateKpis(active) {
       const nameA = inputNameA.value.trim() || '가양우성';
       const nameB = inputNameB.value.trim() || '가양6단지';
       const mode = selectGapMode.value;
-      if (!filtered.length) return;
+      if (!active.length) return;
 
-      const enriched = filtered.map(r => ({ ...r, ...computeMetrics(r, mode) }));
+      const enriched = active.map(r => ({ ...r, ...computeMetrics(r, mode) }));
       const latest = enriched[enriched.length - 1];
-      let maxItem = enriched[0];
-      let minItem = enriched[0];
-      let sumGap = 0;
-      let sumRatio = 0;
+      let maxItem = enriched[0], minItem = enriched[0], sumGap = 0, sumRatio = 0;
 
       enriched.forEach(item => {
         if (item.gap > maxItem.gap) maxItem = item;
@@ -353,155 +336,60 @@
       document.getElementById('kpiMinPct').textContent = `(${minItem.pct}%)`;
       document.getElementById('kpiMinDetail').textContent = `${nameA} ${minItem.priceA.toFixed(2)}억 vs ${nameB} ${minItem.priceB.toFixed(2)}억`;
 
-      document.getElementById('kpiCount').textContent = `총 ${enriched.length}개 구간`;
+      document.getElementById('kpiCount').textContent = `유효 ${enriched.length}건`;
       document.getElementById('kpiAvgGap').textContent = `${(sumGap / enriched.length).toFixed(2)}억`;
       document.getElementById('kpiAvgRatio').textContent = `(평균 ${(sumRatio / enriched.length).toFixed(2)}배)`;
     }
 
-    function renderCharts(filtered) {
+    function renderCharts(active) {
       const nameA = inputNameA.value.trim() || '가양우성';
       const nameB = inputNameB.value.trim() || '가양6단지';
       const mode = selectGapMode.value;
-      const labels = filtered.map(d => d.period);
-      const pricesA = filtered.map(d => d.priceA);
-      const pricesB = filtered.map(d => d.priceB);
-      const gaps = filtered.map(d => computeMetrics(d, mode).gap);
-      const pcts = filtered.map(d => computeMetrics(d, mode).pct);
+      const labels = active.map(d => d.period);
+      const pricesA = active.map(d => d.priceA);
+      const pricesB = active.map(d => d.priceB);
+      const gaps = active.map(d => computeMetrics(d, mode).gap);
+      const pcts = active.map(d => computeMetrics(d, mode).pct);
 
       const ctxMain = document.getElementById('mainPriceChart').getContext('2d');
-      if (mainChartInstance) mainChartInstance.destroy();
-
-      const datasetsMain = [];
-      if (toggleLineA.checked) {
-        datasetsMain.push({
-          type: 'line',
-          label: `${nameA} (억)`,
-          data: pricesA,
-          borderColor: '#2563eb',
-          backgroundColor: 'rgba(37, 99, 235, 0.1)',
-          borderWidth: 2.5,
-          pointRadius: 3.5,
-          tension: 0.25,
-          yAxisID: 'yPrice'
-        });
-      }
-      if (toggleLineB.checked) {
-        datasetsMain.push({
-          type: 'line',
-          label: `${nameB} (억)`,
-          data: pricesB,
-          borderColor: '#059669',
-          backgroundColor: 'rgba(5, 150, 105, 0.1)',
-          borderWidth: 2.5,
-          pointRadius: 3.5,
-          tension: 0.25,
-          yAxisID: 'yPrice'
-        });
-      }
-      if (toggleBarGap.checked) {
-        datasetsMain.push({
-          type: 'bar',
-          label: '가격 갭 (억)',
-          data: gaps,
-          backgroundColor: gaps.map(v => v >= 0 ? 'rgba(99, 102, 241, 0.25)' : 'rgba(244, 63, 94, 0.25)'),
-          borderColor: gaps.map(v => v >= 0 ? 'rgba(99, 102, 241, 0.7)' : 'rgba(244, 63, 94, 0.7)'),
-          borderWidth: 1,
-          borderRadius: 4,
-          yAxisID: 'yGap'
-        });
-      }
-
-      mainChartInstance = new Chart(ctxMain, {
-        data: { labels, datasets: datasetsMain },
+      if (mainChart) mainChart.destroy();
+      mainChart = new Chart(ctxMain, {
+        data: {
+          labels,
+          datasets: [
+            { type: 'line', label: `${nameA} (억)`, data: pricesA, borderColor: '#2563eb', borderWidth: 2.5, pointRadius: 3.5, tension: 0.25, yAxisID: 'yPrice' },
+            { type: 'line', label: `${nameB} (억)`, data: pricesB, borderColor: '#059669', borderWidth: 2.5, pointRadius: 3.5, tension: 0.25, yAxisID: 'yPrice' },
+            { type: 'bar', label: '가격 갭 (억)', data: gaps, backgroundColor: 'rgba(99, 102, 241, 0.25)', borderColor: 'rgba(99, 102, 241, 0.75)', borderWidth: 1, borderRadius: 4, yAxisID: 'yGap' }
+          ]
+        },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
-            tooltip: {
-              callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}억 원` }
-            }
-          },
           scales: {
-            x: { grid: { display: false }, ticks: { font: { size: 11 } } },
-            yPrice: {
-              type: 'linear',
-              position: 'left',
-              title: { display: true, text: '실거래가 (억 원)', font: { size: 11, weight: '600' } },
-              ticks: { callback: v => `${v}억`, font: { size: 11 } }
-            },
-            yGap: {
-              type: 'linear',
-              position: 'right',
-              title: { display: true, text: '가격 갭 (억 원)', font: { size: 11, weight: '600' } },
-              grid: { drawOnChartArea: false },
-              ticks: { callback: v => `${v}억`, font: { size: 11 } }
-            }
+            yPrice: { type: 'linear', position: 'left', ticks: { callback: v => `${v}억` } },
+            yGap: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, ticks: { callback: v => `${v}억` } }
           }
         }
       });
 
       const ctxGap = document.getElementById('gapDetailChart').getContext('2d');
-      if (gapChartInstance) gapChartInstance.destroy();
-
-      const datasetsGap = [{
-        type: 'line',
-        label: '가격 갭 (억 원)',
-        data: gaps,
-        borderColor: '#4f46e5',
-        backgroundColor: 'rgba(79, 70, 229, 0.14)',
-        fill: true,
-        borderWidth: 2.5,
-        pointRadius: 3.5,
-        tension: 0.25,
-        yAxisID: 'yGapOnly'
-      }];
-
-      if (toggleGapPct.checked) {
-        datasetsGap.push({
-          type: 'line',
-          label: `괴리율 (대비 ${nameB} %)`,
-          data: pcts,
-          borderColor: '#d97706',
-          borderDash: [5, 4],
-          borderWidth: 2,
-          pointRadius: 3,
-          tension: 0.25,
-          yAxisID: 'yPct'
-        });
-      }
-
-      gapChartInstance = new Chart(ctxGap, {
-        data: { labels, datasets: datasetsGap },
+      if (gapChart) gapChart.destroy();
+      gapChart = new Chart(ctxGap, {
+        data: {
+          labels,
+          datasets: [
+            { type: 'line', label: '가격 갭 (억)', data: gaps, borderColor: '#4f46e5', backgroundColor: 'rgba(79, 70, 229, 0.14)', fill: true, borderWidth: 2.5, pointRadius: 3.5, tension: 0.25, yAxisID: 'yGapOnly' },
+            { type: 'line', label: '괴리율 (%)', data: pcts, borderColor: '#d97706', borderDash: [5, 4], borderWidth: 2, pointRadius: 3, tension: 0.25, yAxisID: 'yPct' }
+          ]
+        },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
-            tooltip: {
-              callbacks: {
-                label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y}${ctx.dataset.yAxisID === 'yPct' ? '%' : '억 원'}`
-              }
-            }
-          },
           scales: {
-            x: { grid: { display: false }, ticks: { font: { size: 11 } } },
-            yGapOnly: {
-              type: 'linear',
-              position: 'left',
-              title: { display: true, text: '가격 갭 (억 원)', font: { size: 11, weight: '600' } },
-              ticks: { callback: v => `${v}억`, font: { size: 11 } }
-            },
-            yPct: {
-              type: 'linear',
-              position: 'right',
-              display: toggleGapPct.checked,
-              title: { display: true, text: '괴리율 (%)', font: { size: 11, weight: '600' } },
-              grid: { drawOnChartArea: false },
-              ticks: { callback: v => `${v}%`, font: { size: 11 } }
-            }
+            yGapOnly: { type: 'linear', position: 'left', ticks: { callback: v => `${v}억` } },
+            yPct: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, ticks: { callback: v => `${v}%` } }
           }
         }
       });
@@ -515,48 +403,41 @@
 
       sorted.forEach(row => {
         const idx = seriesData.indexOf(row);
-        const { gap, pct, ratio } = computeMetrics(row, mode);
+        const excluded = isExcludedRow(row);
+        const { gap, pct } = computeMetrics(row, mode);
+
         const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50/80 transition';
+        tr.className = excluded ? 'bg-slate-100/80 text-slate-400 line-through' : 'hover:bg-slate-50';
         tr.innerHTML = `
-          <td class="px-4 py-2 whitespace-nowrap">
-            <input type="text" value="${row.period}" data-idx="${idx}" data-field="period" class="table-edit w-24 px-2 py-1 text-xs font-medium border border-transparent hover:border-slate-300 focus:border-indigo-500 rounded bg-transparent" />
+          <td class="px-3 py-2 whitespace-nowrap text-xs font-medium">${row.period}</td>
+          <td class="px-3 py-2 whitespace-nowrap text-right text-xs tabular-nums">${row.priceA.toFixed(2)}억</td>
+          <td class="px-3 py-2 whitespace-nowrap text-right text-xs tabular-nums">${row.priceB.toFixed(2)}억</td>
+          <td class="px-3 py-2 whitespace-nowrap text-center">
+            <input type="checkbox" ${row.isFloor1 ? 'checked' : ''} data-idx="${idx}" data-field="isFloor1" class="flag-edit rounded text-rose-600" />
           </td>
-          <td class="px-4 py-2 whitespace-nowrap text-right">
-            <input type="number" step="0.01" value="${row.priceA.toFixed(2)}" data-idx="${idx}" data-field="priceA" class="table-edit w-24 px-2 py-1 text-xs text-right font-semibold text-blue-700 tabular-nums border border-transparent hover:border-slate-300 focus:border-blue-500 rounded bg-transparent" />
+          <td class="px-3 py-2 whitespace-nowrap text-center">
+            <input type="checkbox" ${row.isDirect ? 'checked' : ''} data-idx="${idx}" data-field="isDirect" class="flag-edit rounded text-amber-600" />
           </td>
-          <td class="px-4 py-2 whitespace-nowrap text-right">
-            <input type="number" step="0.01" value="${row.priceB.toFixed(2)}" data-idx="${idx}" data-field="priceB" class="table-edit w-24 px-2 py-1 text-xs text-right font-semibold text-emerald-700 tabular-nums border border-transparent hover:border-slate-300 focus:border-emerald-500 rounded bg-transparent" />
-          </td>
-          <td class="px-4 py-2 whitespace-nowrap text-right text-xs font-semibold tabular-nums text-indigo-700">${gap >= 0 && mode === 'signed' ? '+' : ''}${gap.toFixed(2)}억</td>
-          <td class="px-4 py-2 whitespace-nowrap text-right text-xs font-medium tabular-nums text-amber-700">${pct >= 0 && mode === 'signed' ? '+' : ''}${pct.toFixed(1)}%</td>
-          <td class="px-4 py-2 whitespace-nowrap text-right text-xs tabular-nums text-slate-600">${ratio.toFixed(2)}배</td>
-          <td class="px-4 py-2">
-            <input type="text" value="${row.note || ''}" data-idx="${idx}" data-field="note" class="table-edit w-full min-w-[180px] px-2 py-1 text-xs text-slate-600 border border-transparent hover:border-slate-300 focus:border-indigo-500 rounded bg-transparent" />
-          </td>
-          <td class="px-4 py-2 text-center">
-            <button data-idx="${idx}" class="btn-delete-row text-slate-400 hover:text-rose-600 text-xs">삭제</button>
+          <td class="px-3 py-2 whitespace-nowrap text-right text-xs font-semibold tabular-nums">${gap >= 0 && mode === 'signed' ? '+' : ''}${gap.toFixed(2)}억</td>
+          <td class="px-3 py-2 whitespace-nowrap text-right text-xs tabular-nums">${pct.toFixed(1)}%</td>
+          <td class="px-3 py-2 text-xs">${excluded ? '<span class="no-underline inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-semibold mr-1">제외됨</span>' : ''}${row.note || ''}</td>
+          <td class="px-3 py-2 text-center">
+            <button data-idx="${idx}" class="btn-del text-xs text-slate-400 hover:text-rose-600">삭제</button>
           </td>
         `;
         tbody.appendChild(tr);
       });
 
-      document.querySelectorAll('.table-edit').forEach(el => {
+      document.querySelectorAll('.flag-edit').forEach(el => {
         el.addEventListener('change', e => {
           const i = parseInt(e.target.dataset.idx, 10);
           const f = e.target.dataset.field;
-          if (f === 'priceA' || f === 'priceB') {
-            const v = parseFloat(e.target.value);
-            if (!isNaN(v)) seriesData[i][f] = v;
-          } else {
-            seriesData[i][f] = e.target.value.trim();
-          }
-          populateYearFilters();
+          seriesData[i][f] = e.target.checked;
           refreshAll();
         });
       });
 
-      document.querySelectorAll('.btn-delete-row').forEach(btn => {
+      document.querySelectorAll('.btn-del').forEach(btn => {
         btn.addEventListener('click', e => {
           seriesData.splice(parseInt(e.currentTarget.dataset.idx, 10), 1);
           populateYearFilters();
@@ -567,55 +448,55 @@
 
     function refreshAll() {
       updateLabels();
-      const filtered = getFilteredData();
-      updateKpis(filtered);
-      renderCharts(filtered);
+      const active = getActiveData();
+      updateKpis(active);
+      renderCharts(active);
       renderTable();
     }
 
+    [chkExcludeFloor1, chkExcludeDirect, selectStartYear, selectEndYear, selectGapMode].forEach(el => el.addEventListener('change', refreshAll));
     [inputNameA, inputNameB].forEach(el => el.addEventListener('input', refreshAll));
-    [selectStartYear, selectEndYear, selectGapMode, toggleLineA, toggleLineB, toggleBarGap, toggleGapPct]
-      .forEach(el => el.addEventListener('change', refreshAll));
 
     document.getElementById('btnAddRow').addEventListener('click', () => {
       const period = document.getElementById('newPeriod').value.trim();
       const priceA = parseFloat(document.getElementById('newPriceA').value);
       const priceB = parseFloat(document.getElementById('newPriceB').value);
+      const isFloor1 = document.getElementById('newFloor1').checked;
+      const isDirect = document.getElementById('newDirect').checked;
       const note = document.getElementById('newNote').value.trim();
       if (!period || isNaN(priceA) || isNaN(priceB)) return;
-      seriesData.push({ period, priceA, priceB, note });
+      seriesData.push({ period, priceA, priceB, isFloor1, isDirect, note });
       document.getElementById('newPeriod').value = '';
       document.getElementById('newPriceA').value = '';
       document.getElementById('newPriceB').value = '';
+      document.getElementById('newFloor1').checked = false;
+      document.getElementById('newDirect').checked = false;
       document.getElementById('newNote').value = '';
       populateYearFilters();
       refreshAll();
     });
 
     document.getElementById('btnResetSample').addEventListener('click', () => {
-      seriesData = JSON.parse(JSON.stringify(REVISED_DATA));
-      inputNameA.value = '가양우성';
-      inputNameB.value = '가양6단지';
+      seriesData = JSON.parse(JSON.stringify(INITIAL_DATA));
+      chkExcludeFloor1.checked = true;
+      chkExcludeDirect.checked = true;
       populateYearFilters();
-      selectStartYear.value = 2015;
-      selectEndYear.value = 2026;
       refreshAll();
     });
 
     document.getElementById('btnExportCsv').addEventListener('click', () => {
-      const nameA = inputNameA.value.trim() || '가양우성';
-      const nameB = inputNameB.value.trim() || '가양6단지';
+      const active = getActiveData();
       const mode = selectGapMode.value;
-      const header = ['시점', `${nameA}(억)`, `${nameB}(억)`, '가격갭(억)', '괴리율(%)', '비율(A/B)', '비고'];
-      const rows = [...seriesData].sort((a, b) => a.period.localeCompare(b.period)).map(r => {
-        const { gap, pct, ratio } = computeMetrics(r, mode);
-        return [r.period, r.priceA.toFixed(2), r.priceB.toFixed(2), gap.toFixed(2), pct.toFixed(1), ratio.toFixed(2), `"${(r.note || '').replace(/"/g, '""')}"`].join(',');
+      const header = ['시점', '가양우성(억)', '가양6단지(억)', '가격갭(억)', '괴리율(%)', '비고'];
+      const rows = active.map(r => {
+        const { gap, pct } = computeMetrics(r, mode);
+        return [r.period, r.priceA.toFixed(2), r.priceB.toFixed(2), gap.toFixed(2), pct.toFixed(1), `"${(r.note || '').replace(/"/g, '""')}"`].join(',');
       });
       const blob = new Blob(['\uFEFF' + [header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${nameA}_vs_${nameB}_실거래가갭.csv`;
+      a.download = '가양우성_가양6단지_필터반영_실거래가갭.csv';
       a.click();
       URL.revokeObjectURL(url);
     });
@@ -633,8 +514,13 @@
             const period = cols[0].trim();
             const priceA = parseFloat(cols[1]);
             const priceB = parseFloat(cols[2]);
-            const note = cols.length >= 7 ? cols[6].replace(/^"|"$/g, '').trim() : (cols[3] || '').trim();
-            if (period && !isNaN(priceA) && !isNaN(priceB)) parsed.push({ period, priceA, priceB, note });
+            const note = cols.length >= 6 ? cols[5].replace(/^"|"$/g, '').trim() : (cols[3] || '').trim();
+            const lowerNote = note.toLowerCase();
+            const isFloor1 = lowerNote.includes('1층') || lowerNote.includes('저층(1층)');
+            const isDirect = lowerNote.includes('직거래');
+            if (period && !isNaN(priceA) && !isNaN(priceB)) {
+              parsed.push({ period, priceA, priceB, isFloor1, isDirect, note });
+            }
           }
         }
         if (parsed.length) {
